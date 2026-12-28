@@ -20,6 +20,7 @@ Private product project based on [Titanium Browser for Android](https://github.c
 - `.github/workflows/`: upstream APK/AAB and FOSS build workflows.
 - `docs/upstream/TITANIUM_README.md`: original upstream README, retained for reference.
 - `docs/`: CIRPHER architecture, scope, build notes, and upstream record.
+- `lat.md/`: Vercel Labs Agent Lattice knowledge graph for architecture, product scope, build, testing, and upstream decisions.
 
 ## First-time checkout
 
