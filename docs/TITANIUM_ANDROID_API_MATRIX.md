@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-28  
 **CIRPHER base:** `555784eb8c5e3f38251325395f0ad01645d07c0b`  
 **Titanium Extension source inspected:** `jqssun/android-titanium-extension` commit `d82ca42350bb22105a2655c37a95ab8bc15b6df9` (2026-08-21)  
-**Runtime verification:** Not performed. No Android device is attached to ADB; Chromium source checkout and Vanadium submodule are absent on the audit machine.
+**Runtime verification:** Partial, on a physical Xiaomi Android 15 device using Titanium `159.0.8154.112` (details and exact PASS scope are recorded in Sections 6 and 10). Chromium source checkout and Vanadium submodule are still absent, so native build/patch verification remains outstanding.
 
 This document separates source evidence from runtime compatibility. A source reference means the project contains code or patches intended to use/enable the capability; it does not prove that every API method works on every Android device.
 
@@ -28,7 +28,7 @@ Status meanings:
 | Capability | Evidence in inspected source | CIRPHER status | Implementation decision |
 | --- | --- | --- | --- |
 | Manifest V3 | Companion extension `src/manifest.json` sets `manifest_version: 3`; service worker declared. | Source-backed | Use MV3 for new CIRPHER extension code. |
-| `action.default_popup` | Companion manifest declares `action.default_popup: popup.html`. Titanium patch adjusts Android extension toolbar and popup anchoring/sizing (`patch.sh`, extension sections around lines 105-127). | Source-backed, runtime unverified | Preferred initial extension UI. Test phone and tablet separately. |
+| `action.default_popup` | Companion manifest declares `action.default_popup: popup.html`. Titanium patch adjusts Android extension toolbar and popup anchoring/sizing (`patch.sh`, extension sections around lines 105-127). Device shows extension actions in toolbar; user confirms an extension installs and works. | Source-backed; extension installation/action UI observed, custom popup not yet tested | Preferred initial extension UI. Test popup interaction and phone/tablet separately. |
 | `runtime.onMessage`, `runtime.sendMessage`, `runtime.getURL`, lifecycle events | Companion `background.js`, `popup.js`, `send.js` use runtime messaging, extension URLs, `onInstalled`, and `onStartup`. | Source-backed, runtime unverified | Use a small typed message contract; validate sender and payload. |
 | `storage.local`, `storage.onChanged` | Companion `common.js`, `options.js`, and `background.js` persist settings/logs and observe changes. | Source-backed, runtime unverified | Suitable for small preferences and durable state. Never put provider secrets here. |
 | Extension service worker | Companion manifest registers `background.js` as service worker. | Source-backed | Treat it as suspendable/restartable. Persist state. The companion's in-memory `handledIds` set is transient and must not be copied as durable state. |
@@ -93,19 +93,72 @@ Run these tests on the exact CIRPHER/Titanium APK and record device model, Andro
 
 **Pass criteria:** no crashes; popup remains usable; service worker can restart safely; permissions match the manifest; no cross-profile leakage; user can see and cancel any AI page-data transfer.
 
-## 6. Current blockers and next engineering step
+## 6. Device runtime verification (2026-12-28)
 
-Runtime compatibility is not yet established because:
+**Device:** Xiaomi 23021RAAEG (`tapas_global`), Android 15 / API 35, ABI `arm64-v8a`.
 
-- `adb devices -l` returned no connected Android device.
-- Chromium `src/` checkout is absent.
-- Vanadium submodule is uninitialized.
-- No CIRPHER APK/AAB is present.
+**Browser:** package `io.github.jqssun.helium`, Titanium `159.0.8154.112`, versionCode `815411274`. The installed package is separate from Chrome (`com.android.chrome`).
+
+**Observed results:**
+
+- `adb devices -l` reports the phone as `device` (USB authorized).
+- The Titanium process is running.
+- `chrome://extensions/` renders the extensions management UI and Developer mode is enabled (verified from an ADB screenshot).
+- The UI shows AdBlock and the built-in Titanium extension enabled. The user reports a separately installed extension also works; its name/API coverage has not yet been independently recorded.
+- `/proc/net/unix` exposes `@chrome_devtools_remote`.
+- `adb forward tcp:19222 localabstract:chrome_devtools_remote` succeeds. Port 9222 was already occupied on the Ubuntu host, so a free alternate port was used.
+- `GET http://127.0.0.1:19222/json/version` returns package `io.github.jqssun.helium`, Browser `Chrome/159.0.8154.112`, Protocol-Version `1.3`, and a browser WebSocket debugger URL.
+- `GET http://127.0.0.1:19222/json/list` returns three page targets at the time of test: `chrome://extensions/`, the AdBlock Chrome Web Store page, and `chrome-native://newtab/`.
+
+**Conclusion:** remote debugging of Titanium page targets over ADB/CDP is confirmed. This is stronger than merely detecting the phone in `chrome://inspect`. Extension popup, service-worker target visibility, and individual extension APIs remain unverified until the CIRPHER smoke extension is loaded and its button is run.
+
+### Reproducible CDP connection
+
+```bash
+adb devices -l
+adb -s a08af65e forward tcp:19222 localabstract:chrome_devtools_remote
+curl -sS http://127.0.0.1:19222/json/version
+curl -sS http://127.0.0.1:19222/json/list
+```
+
+Open `chrome://inspect/#devices` in desktop Chrome/Canary and enable **Discover USB devices** for the standard GUI workflow. The manual ADB forward is useful when automatic discovery fails or when scripting CDP access. Remove the forward when finished with `adb -s a08af65e forward --remove tcp:19222`.
+
+**Important scope distinction:** Android Developers' `setWebContentsDebuggingEnabled(true)` instructions are specifically for apps embedding Android `WebView`; they require changing that app's source code. Titanium exposes a Chromium browser DevTools socket directly, so its live browser tabs are debugged through the discovered `chrome_devtools_remote` socket. Do not confuse the WebView setup flag with Titanium's already-observed CDP endpoint.
+
+### CIRPHER smoke fixture — runtime results
+
+**Executed on device:** 2026-12-28, Titanium `159.0.8154.112`, Android 15 / API 35. Extension ID: `mjpfkedkdmolibcdbocbodfmhfcffgin`.
+
+| Test | Observed result | Status |
+| --- | --- | --- |
+| MV3 extension installation and popup rendering | Popup titled `CIRPHER MV3 test` opened as a `chrome-extension://.../popup.html` page target. | Pass |
+| `chrome.tabs.query({active:true,currentWindow:true})` | Returned one active tab and a tab ID. `url` was `null` on `chrome://extensions/`, consistent with restricted URL visibility for this permission set. | Pass for query; URL access not established |
+| `chrome.storage.local` | Write then read returned `storage-write-ok`. | Pass |
+| Popup → service worker messaging | `runtime.sendMessage` received `{ok:true, worker:"alive"}` and echoed the payload. | Pass |
+| Service worker DevTools target | CDP `/json/list` exposed a `type: "service_worker"` target for `service-worker.js`. | Target discovery pass; lifecycle suspend/restart not yet tested |
+
+**Conclusion:** Titanium supports this tested subset of Manifest V3 on the tested phone: action popup, runtime messaging to a service worker, storage.local read/write, and tabs.query. Do not generalize this result to every Chrome Extension API. `activeTab`-based page access, `scripting.executeScript`, URL visibility on normal HTTPS pages, persistence after browser restart, and service-worker suspension/restart still require separate tests.
+
+### CIRPHER smoke fixture prepared
+
+Location in repository: `tests/android-extension-smoke/`. A copy is on the phone at `/sdcard/Download/cirpher-android-extension-smoke/`; a ZIP is also at `/sdcard/Download/cirpher-android-extension-smoke.zip`. It requests only `storage` and `activeTab` and tests: popup rendering, `runtime.sendMessage` to the MV3 service worker, `storage.local` read/write, and `tabs.query`. It has been loaded and run successfully as documented above.
+
+## 7. Current blockers and next engineering step
+
+- Extension service-worker suspend/restart lifecycle has not yet been verified.
+- `scripting.executeScript` and user-initiated `activeTab` access pass on Kenh14.vn; Dân trí needs a retest with the exact error captured.
+- Persistence after a full browser restart remains unverified.
+- Chromium `src/` checkout is absent; Vanadium submodule is uninitialized; no CIRPHER APK/AAB exists.
 - The current build hook downloads the Titanium Extension release asset separately from the inspected source checkout.
 
-Next safe step: fetch/initialize the exact pinned Chromium + Vanadium build inputs using the existing Titanium build workflow, then build a minimal MV3 test extension and verify it on an attached Android device. Do not implement AI or Zen Focus against guessed native/extension APIs before this test.
+Next safe step: test service-worker suspend/restart and storage persistence across a full browser restart, then retest Dân trí while capturing the exact error. Do not implement AI or Zen Focus against guessed native/extension APIs before the remaining required capabilities are verified.
 
-## 7. Sources
+
+## 8. Android CLI and current official debugging references
+
+Google's Android CLI is installed locally at `/usr/local/bin/android`, currently reporting `1.1.17123800`. The CLI reports a newer version `1.1.17205650` is available; it has not been updated during this audit. Official Android CLI documentation now includes device interaction (`android input`), screen capture/inspection (`android screen`), UI hierarchy inspection (`android layout`), APK analysis (`android analyze`), profiling, and device mirroring (`android device hub`). These can complement ADB/CDP: use Android CLI for device/UI-level actions and Chrome DevTools/CDP for browser internals.
+
+## 9. Sources
 
 - [Titanium Browser source](https://github.com/jqssun/android-titanium-browser)
 - [Titanium Browser README and extension installation](https://github.com/jqssun/android-titanium-browser#usage)
@@ -116,3 +169,32 @@ Next safe step: fetch/initialize the exact pinned Chromium + Vanadium build inpu
 - [Chrome scripting API](https://developer.chrome.com/docs/extensions/reference/api/scripting)
 - [Chrome service worker concepts](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers)
 - [Chrome Side Panel API](https://developer.chrome.com/docs/extensions/reference/api/sidePanel)
+
+- [Chrome DevTools remote debugging on Android](https://developer.chrome.com/docs/devtools/remote-debugging)
+- [Android Developers: Debugging WebViews with Chrome DevTools](https://developer.android.com/develop/ui/views/layout/webapps/debug-chrome-devtools)
+- [Chrome Extensions: Debug extensions and service workers](https://developer.chrome.com/docs/extensions/get-started/tutorial/debug)
+- [Chrome Extensions: Service worker lifecycle](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle)
+- [Android CLI overview](https://developer.android.com/tools/agents/android-cli)
+
+- [Android CLI release notes](https://developer.android.com/tools/agents/android-cli/release-notes)
+- [Android CLI input command](https://developer.android.com/tools/agents/android-cli/commands/input)
+- [Android CLI command reference](https://developer.android.com/tools/agents/android-cli/commands)
+- [Android WebView debugging API reference](https://developer.android.com/reference/android/webkit/WebView#setWebContentsDebuggingEnabled(boolean))
+
+## 10. Follow-up runtime test: activeTab and scripting (2026-12-28)
+
+The smoke fixture was updated to request the additional `scripting` permission alongside `storage` and `activeTab`. The popup now calls `chrome.scripting.executeScript` only after the user presses its test button, and reads only the active page's title, URL, and `document.readyState`.
+
+**Observed on the attached Xiaomi / Titanium 159.0.8154.112:**
+
+| Test | Page / observed result | Status |
+| --- | --- | --- |
+| `tabs.query` active tab | Returned one active tab with ID and URL `https://m.kenh14.vn/`. | Pass |
+| `activeTab` grant | Popup-triggered operation could access the current HTTPS page after the user opened the extension popup and pressed the test button. | Pass for this user-gesture flow |
+| `scripting.executeScript` | Returned `{title: "Kênh tin tức giải trí - Xã hội - Kenh14.vn", href: "https://m.kenh14.vn/", readyState: "complete"}`. | Pass |
+| `storage.local` | Write/read returned `storage-write-ok`. | Pass (same browser session) |
+| Popup → service worker | Returned `{ok:true, worker:"alive"}` and a persisted message record. | Pass |
+
+The user also reported that a test on `dantri.com.vn` displayed an unsupported/error message, while `kenh14.vn` passed. The exact Dân trí error text was not captured, so this is recorded as a site-specific retest item, not evidence that the API is unsupported globally. The successful Kenh14 result confirms the tested API path on at least one ordinary HTTPS site.
+
+**Updated conclusion:** `activeTab` plus `chrome.scripting.executeScript` are runtime-confirmed for a user-initiated popup action on Kenh14.vn on the tested Titanium build. This does not establish behavior on restricted browser pages, every website, or all extension APIs. Persistence across a full browser restart and service-worker suspension/restart remain outstanding.
