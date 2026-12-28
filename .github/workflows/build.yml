@@ -42,10 +42,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "unix_time=$(date +%s)" >> "$GITHUB_ENV"
           ./build.sh
 
       - name: Collect and checksum release files
+        id: collect
         shell: bash
         run: |
           set -euo pipefail
@@ -62,23 +62,24 @@ jobs:
           done
 
           version="$(basename "$apk_arm64" -arm64-v8a.apk)"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
+          build_id="$GITHUB_RUN_ID"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
-          mv "$apk_arm64" "$version-${{ env.unix_time }}-arm64-v8a.apk"
-          mv "$apk_armv7" "$version-${{ env.unix_time }}-armeabi-v7a.apk"
-          mv "$aab_arm64" "$version-${{ env.unix_time }}-arm64-v8a.aab"
+          mv "$apk_arm64" "$version-$build_id-arm64-v8a.apk"
+          mv "$apk_armv7" "$version-$build_id-armeabi-v7a.apk"
+          mv "$aab_arm64" "$version-$build_id-arm64-v8a.aab"
 
-          sha256sum "$version-${{ env.unix_time }}-arm64-v8a.apk" \
-                    "$version-${{ env.unix_time }}-armeabi-v7a.apk" \
-                    "$version-${{ env.unix_time }}-arm64-v8a.aab" \
+          sha256sum "$version-$build_id-arm64-v8a.apk" \
+                    "$version-$build_id-armeabi-v7a.apk" \
+                    "$version-$build_id-arm64-v8a.aab" \
                     > SHA256SUMS.txt
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ env.VERSION }}
+          tag_name: v${{ steps.collect.outputs.version }}
           files: |
-            ${{ env.VERSION }}-${{ env.unix_time }}-arm64-v8a.apk
-            ${{ env.VERSION }}-${{ env.unix_time }}-armeabi-v7a.apk
-            ${{ env.VERSION }}-${{ env.unix_time }}-arm64-v8a.aab
+            ${{ steps.collect.outputs.version }}-${{ github.run_id }}-arm64-v8a.apk
+            ${{ steps.collect.outputs.version }}-${{ github.run_id }}-armeabi-v7a.apk
+            ${{ steps.collect.outputs.version }}-${{ github.run_id }}-arm64-v8a.aab
             SHA256SUMS.txt
