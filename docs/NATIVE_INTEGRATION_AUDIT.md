@@ -56,6 +56,10 @@ The use of a mutable `latest` release URL is a reproducibility risk. Before a pr
 - Treat Focus as a reversible browser UI state, not as a page script or a second browser.
 - The eventual implementation should coordinate browser controls, system bars, back navigation, accessibility, and a visible exit affordance.
 - Do not directly hide arbitrary root views or suppress origin/security indicators until the exact Chromium browser-controls and fullscreen lifecycle has been traced and tested.
+- Exact-tag follow-up confirms a promising app-level integration seam: `TabbedModeTabDelegateFactory` composes the per-tab visibility delegate with the app-level delegate; `RootUiCoordinator` exposes that composed delegate; and `ComposedBrowserControlsVisibilityDelegate` returns `HIDDEN` when any child delegate requests it. A CIRPHER-owned visibility delegate can therefore be added without bypassing the compositor. This is a source-level candidate, not yet compiled or device-tested.
+- `BrowserControlsManager.hideAndroidControls()` is not sufficient: its source comment explicitly limits it to the Android controls view and directs composited toolbar visibility to `BrowserControlsVisibilityDelegate`. Do not use it as the Focus mechanism.
+- Do not commandeer persistent web fullscreen as Focus state until page fullscreen/video ownership and lifecycle are resolved. Keep system bars visible in the first Focus milestone.
+- Detailed exact-tag evidence, controller contract, lifecycle rules, implementation sequence and acceptance tests: [Zen Focus implementation plan](ZEN_FOCUS_IMPLEMENTATION_PLAN.md).
 
 ## Build integration options to validate before implementation
 
