@@ -12,13 +12,15 @@ Chrome API documentation does not guarantee Titanium Android support. See [[docs
 
 The audit found Titanium-specific patch instructions for bundled extension registration, toolbar actions, popup behavior, extension process priority/reload, unpacked extension paths, and selected off-store installation. The companion Titanium extension source uses MV3 with action popup, runtime messaging, storage, tabs, downloads, cookies, context menus, and declarativeNetRequest.
 
-This source evidence is not an Android runtime compatibility guarantee. The current workstation has no connected ADB device and no fetched Chromium checkout, so API behavior remains unverified.
+This source evidence is not an Android runtime compatibility guarantee. A physical Xiaomi Android 15 device now confirms action popup, runtime messaging, storage.local read/write, tabs.query, and user-initiated activeTab plus scripting.executeScript on Kenh14. Service-worker suspension/restart and persistence after a full browser restart remain unverified. The Chromium src checkout is not local; exact-tag source reconnaissance is documented in [[docs/NATIVE_INTEGRATION_AUDIT.md]].
 
-Prefer MV3 action popups and explicit user-triggered access. Treat desktop side panels, native messaging, scripting, and DevTools APIs as unverified until device-tested.
+Prefer MV3 action popups and explicit user-triggered access. The tested activeTab/scripting flow is limited to the recorded Kenh14 user gesture. Treat desktop side panels, native messaging, and other untested APIs as unverified until device-tested.
 
 ## Native AI provider
 
-AI Studio Android mode creates a client-side Kotlin/Compose app. See [[docs/REFERENCE_DOCS.md]] for its limits and Firebase AI Logic references.
+Chromium 159 includes a native Glic action coordinator; CIRPHER should keep its own provider-neutral contract.
+
+Use Glic as a lifecycle/UI reference only. AI Studio Android mode creates a client-side Kotlin/Compose app and does not replace Titanium's Chromium build pipeline. See [[docs/NATIVE_INTEGRATION_AUDIT.md]].
 
 For native Gemini calls, use Firebase AI Logic with App Check. Do not embed raw provider keys in APKs.
 

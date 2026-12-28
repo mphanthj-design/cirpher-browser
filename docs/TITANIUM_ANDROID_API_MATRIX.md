@@ -148,10 +148,11 @@ Location in repository: `tests/android-extension-smoke/`. A copy is on the phone
 - Extension service-worker suspend/restart lifecycle has not yet been verified.
 - `scripting.executeScript` and user-initiated `activeTab` access pass on Kenh14.vn; Dân trí needs a retest with the exact error captured.
 - Persistence after a full browser restart remains unverified.
-- Chromium `src/` checkout is absent; Vanadium submodule is uninitialized; no CIRPHER APK/AAB exists.
+- Chromium `src/` checkout is absent; Vanadium submodule is initialized at the exact Titanium 159.0.8154.112 pin; no CIRPHER APK/AAB exists.
+- Exact-tag Chromium Gitiles source reconnaissance now maps `ChromeTabbedActivity`, `ToolbarManager`, `ToolbarPhone`, and GN APK targets. See [the native integration audit](NATIVE_INTEGRATION_AUDIT.md). The complete Titanium patch application and phone extension-toolbar coordinator path are still unverified.
 - The current build hook downloads the Titanium Extension release asset separately from the inspected source checkout.
 
-Next safe step: test service-worker suspend/restart and storage persistence across a full browser restart, then retest Dân trí while capturing the exact error. Do not implement AI or Zen Focus against guessed native/extension APIs before the remaining required capabilities are verified.
+Next safe steps: verify service-worker suspend/restart and storage persistence after a full browser restart without losing the user's current session; retest Dân trí while capturing its exact error; and trace the extension-toolbar coordinator's availability on a standard Android phone. Do not begin a full Chromium build or claim a CIRPHER APK exists before the exact patch series and build prerequisites are validated.
 
 
 ## 8. Android CLI and current official debugging references

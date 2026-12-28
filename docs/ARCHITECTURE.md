@@ -46,4 +46,6 @@ The diagram is a target architecture, not a claim that these CIRPHER modules alr
 
 ## Current audit boundary
 
-The tracked repository contains Titanium build scripts and patch instructions, not a populated Chromium checkout. The extension API matrix therefore records source-backed integration and marks runtime compatibility as unverified until the exact build is tested on Android.
+The Chromium `src/` checkout is still fetched separately by the build pipeline and is not stored in this repository. The Vanadium submodule is now initialized at the Titanium 159.0.8154.112 pin. Exact-tag Chromium source files were inspected through Gitiles to map native activity/toolbar/GN integration points; this is source reconnaissance, not proof that the full Titanium patch series applies or that a CIRPHER APK builds. See [the native integration audit](NATIVE_INTEGRATION_AUDIT.md).
+
+The physical Android test has confirmed a limited MV3 API subset, including user-initiated `activeTab` + `scripting.executeScript` on Kenh14. The remaining runtime gaps are listed in [the API matrix](TITANIUM_ANDROID_API_MATRIX.md).

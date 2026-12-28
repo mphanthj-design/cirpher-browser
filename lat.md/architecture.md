@@ -10,6 +10,8 @@ Titanium scripts and patches build Chromium, which is fetched separately. See [[
 
 Native AI and extension AI share a replaceable provider contract. Page data requires explicit user action, and credentials stay out of client bundles.
 
+Chromium 159 contains a native Glic action coordinator that is useful as a lifecycle/UI reference, but CIRPHER must keep a provider-neutral implementation; see [[docs/NATIVE_INTEGRATION_AUDIT.md]].
+
 The accepted scope and privacy requirements are in [[product#Confirmed product direction]] and [[product#Privacy requirements]].
 
 ## Zen Focus boundary
