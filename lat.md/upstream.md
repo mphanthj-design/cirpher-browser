@@ -6,7 +6,7 @@ CIRPHER is maintained as a separate private repository with Titanium preserved a
 
 Titanium is tracked as `upstream`, while `origin` points to the private CIRPHER repository. The base revision is `d81aa66`; preserve GPL-2.0 notices.
 
-The Vanadium source is included as a Git submodule, and the extension source is maintained by the upstream Titanium extension project. See [[docs/UPSTREAM.md]] and [[.gitmodules]].
+The Vanadium source is included as a Git submodule, and the extension source is maintained by the upstream Titanium extension project. See [[docs/UPSTREAM.md]], [[.gitmodules]], and the live source inventory in [[docs/REFERENCE_DOCS.md]].
 
 ## Update policy
 

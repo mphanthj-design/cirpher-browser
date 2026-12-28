@@ -1,6 +1,10 @@
 # Google AI Studio — implementation handoff
 
-Use this repository as the source of truth. Read `GEMINI.md`, `AGENTS.md`, `docs/PROJECT_SPEC.md`, `docs/ARCHITECTURE.md`, and `docs/BUILD_GUIDE.md` before editing.
+Use this repository as the source of truth. Read `GEMINI.md`, `AGENTS.md`, `docs/PROJECT_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/BUILD_GUIDE.md`, and `docs/REFERENCE_DOCS.md` before editing. Use `lat.md/apis.md` for current API compatibility rules.
+
+## Tooling boundary
+
+Google AI Studio Build mode documents GitHub import and two-way sync. Its Android builder generates a separate Kotlin/Jetpack Compose Gradle app; Android mode is client-side only and does not replace the Chromium/Titanium C++ build pipeline. Use Build mode for repository reconnaissance and controlled edits only. Verify private-repository authorization in the actual GitHub connection flow, review every diff, and keep Titanium `build.sh` as the APK build authority.
 
 ## First task: reconnaissance only
 

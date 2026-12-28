@@ -6,7 +6,7 @@ CIRPHER inherits Titanium's Chromium build pipeline; it is not a conventional st
 
 The root scripts fetch Chromium, apply patches, generate GN files, build APK/AAB targets, and sign release artifacts.
 
-The Chromium source checkout is downloaded separately and is not stored in this Git repository. See [[docs/BUILD_GUIDE.md]] and [[docs/ARCHITECTURE.md]].
+The Chromium source checkout is downloaded separately and is not stored in this Git repository. See [[docs/BUILD_GUIDE.md]], [[docs/ARCHITECTURE.md]], and [[docs/REFERENCE_DOCS.md]] for official Chromium source links.
 
 ## GitHub Actions
 

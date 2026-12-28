@@ -11,3 +11,8 @@ Secrets are never source files. Do not add provider API keys, signing keys, cred
 ## Lat knowledge graph workflow
 
 The canonical project knowledge graph lives in `lat.md/`. Before coding, run `npx lat.md search "<task>"` and read the relevant sections. After meaningful changes, update the graph to reflect the implemented state, then run `npx lat.md check`. Do not turn the graph into a changelog or present planned features as implemented. Keep project-specific constraints in this file and product/architecture facts in `lat.md/`.
+
+
+## Current vendor API references
+
+Before selecting or changing an external API, read `docs/REFERENCE_DOCS.md` and `lat.md/apis.md`. They record the latest reviewed Titanium/Chromium, Chrome Extensions, Google AI Studio, Firebase AI Logic, and Vercel lat.md sources. Verify runtime compatibility against the exact Titanium revision; official Chrome API documentation alone is not proof of Android support.

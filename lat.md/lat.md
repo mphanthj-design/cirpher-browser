@@ -19,6 +19,7 @@ Agents must follow the project constraints in [[GEMINI.md]] and use this graph t
 The following pages describe the project foundation, accepted scope, and verification rules.
 
 - [[architecture]] — Browser engine, AI integration, Focus, and extension boundaries.
+- [[apis]] — Current platform API sources and compatibility rules.
 - [[build]] — Chromium build and release pipeline.
 - [[product]] — Confirmed product direction and privacy requirements.
 - [[testing]] — Validation and release evidence.
