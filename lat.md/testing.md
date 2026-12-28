@@ -19,3 +19,8 @@ Before Focus is considered complete, verify entry and exit, back navigation, acc
 ## Release evidence
 
 Record workflow URL, commit SHA, artifact names and hashes, signing mode, device model/Android version, and test results for each release candidate. Never substitute a successful source push for build evidence.
+## UI and API design review (2026-12-28)
+
+The phone-first UI/API review is recorded in [[docs/ANDROID_UI_DESIGN.md]].
+
+Google Modern Web Guidance guides for drawers, responsive layouts, toolbars, content-first UI, dialogs and CSS layout were retrieved. This is architecture guidance only; native Focus and AI still require source integration, build and device tests.

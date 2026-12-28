@@ -14,6 +14,12 @@ Chromium 159 contains a native Glic action coordinator that is useful as a lifec
 
 The accepted scope and privacy requirements are in [[product#Confirmed product direction]] and [[product#Privacy requirements]].
 
+## Android UI design baseline
+
+The accepted phone-first UI and API baseline is recorded in [[docs/ANDROID_UI_DESIGN.md]].
+
+It covers native Focus/AI surfaces, Android 15 edge-to-edge, responsive extension UI, accessibility and implementation gates. This is a design record, not proof of implementation.
+
 ## Zen Focus boundary
 
 Zen Focus is a reversible browsing state that preserves origin, security, permissions, navigation, and an obvious exit path.
