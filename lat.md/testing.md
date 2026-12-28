@@ -10,6 +10,8 @@ Run `lat check` and `git diff --check` for docs; test code, builds, and device b
 
 Verify explicit consent, payload visibility, cancellation, and absence of embedded credentials before accepting AI integration.
 
+The first extension prototype must also prove that page context is not read before the user action, only selected text is collected, the preview matches the outgoing payload, and the offline mock provider performs no network request.
+
 ## Zen Focus tests
 
 Before Focus is considered complete, verify entry and exit, back navigation, accessibility and text scaling, and continued access to origin, security, and permission controls.

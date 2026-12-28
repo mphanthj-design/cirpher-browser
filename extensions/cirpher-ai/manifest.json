@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "CIRPHER AI",
+  "version": "0.1.0",
+  "description": "Provider-neutral AI interaction prototype for Titanium Android.",
+  "permissions": ["activeTab", "scripting"],
+  "background": { "service_worker": "service-worker.js" },
+  "action": { "default_title": "CIRPHER AI", "default_popup": "popup.html" }
+}

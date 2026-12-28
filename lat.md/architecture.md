@@ -21,3 +21,5 @@ Zen Focus is a reversible browsing state that preserves origin, security, permis
 ## Extension packaging boundary
 
 The `.gclient` hook stages the Titanium extension. Companion extension changes must respect the actual Android runtime and supported APIs.
+
+The CIRPHER MV3 prototype is in [[extensions/cirpher-ai/README.md]]; it uses only activeTab and scripting, reads selected text after an explicit action, and routes a local demo request through the service worker.
