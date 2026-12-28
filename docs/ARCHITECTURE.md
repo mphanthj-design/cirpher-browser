@@ -7,7 +7,7 @@ CIRPHER product layer
   ├─ Native browser UI (to be inspected/implemented)
   │    └─ AI entry point ──┐
   ├─ Companion MV3 extension
-  │    └─ AI entry point ──┤
+  │    └─ AI entry point ─┤
   ├─ Zen Focus controls   │
   └─ Shared provider contract (design first; implementation later)
                           │
@@ -38,8 +38,12 @@ The diagram is a target architecture, not a claim that these CIRPHER modules alr
 ## Integration sequence
 
 1. Inventory native app entry points, tabs, menus, toolbar, extension runtime and bundled extension path.
-2. Record a Titanium Android extension API support matrix and test a minimal extension.
+2. Record a Titanium Android extension API support matrix and test a minimal extension. See [the detailed Titanium Android API matrix](../docs/TITANIUM_ANDROID_API_MATRIX.md) for source evidence, confidence levels, and the device test plan.
 3. Implement Zen Focus as a small native UI state with reliable exit and security affordances.
 4. Implement the extension AI surface and provider contract.
 5. Add native AI entry point using the same provider contract.
 6. Add end-to-end tests and CI checks after identifying real build targets.
+
+## Current audit boundary
+
+The tracked repository contains Titanium build scripts and patch instructions, not a populated Chromium checkout. The extension API matrix therefore records source-backed integration and marks runtime compatibility as unverified until the exact build is tested on Android.

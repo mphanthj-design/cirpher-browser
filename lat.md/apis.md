@@ -8,9 +8,13 @@ CIRPHER inherits the Titanium Android browser source and Chromium patches. The u
 
 ## Extension API compatibility
 
-Chrome documents the general extension platform, not guaranteed Titanium Android support. See [[docs/REFERENCE_DOCS.md]] for the compatibility policy.
+Chrome API documentation does not guarantee Titanium Android support. See [[docs/REFERENCE_DOCS.md]] and [the detailed Titanium Android API matrix](../docs/TITANIUM_ANDROID_API_MATRIX.md).
 
-Prefer MV3 action popups and explicit user-triggered access. Treat desktop side panels and DevTools APIs as unverified until device-tested.
+The audit found Titanium-specific patch instructions for bundled extension registration, toolbar actions, popup behavior, extension process priority/reload, unpacked extension paths, and selected off-store installation. The companion Titanium extension source uses MV3 with action popup, runtime messaging, storage, tabs, downloads, cookies, context menus, and declarativeNetRequest.
+
+This source evidence is not an Android runtime compatibility guarantee. The current workstation has no connected ADB device and no fetched Chromium checkout, so API behavior remains unverified.
+
+Prefer MV3 action popups and explicit user-triggered access. Treat desktop side panels, native messaging, scripting, and DevTools APIs as unverified until device-tested.
 
 ## Native AI provider
 
