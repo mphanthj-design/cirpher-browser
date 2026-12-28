@@ -1,72 +1,84 @@
-name: build
+name: Build
 
 on:
   workflow_dispatch:
-    inputs:
-      runner:
-        description: 'Runner'
-        required: true
-        type: string
-        default: 'self-hosted' # ubuntu-latest
-  schedule:
-    - cron: '0 0 */16 * *'
 
 permissions:
   contents: write
-  id-token: write
-  attestations: write
+
+concurrency:
+  group: cirpher-chromium-build
+  cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.runner || 'self-hosted' }}
+    # Register a dedicated self-hosted runner with this custom label.
+    runs-on: [self-hosted, linux, x64, cirpher-chromium]
+    timeout-minutes: 360
+
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout pinned source
+        uses: actions/checkout@v5
         with:
           submodules: true
+          persist-credentials: false
 
-      - name: Update
-        run: |
-          cd vanadium
-          git fetch --tags
-          git checkout $(git tag | sort -V | tail -n1)
-          cd ..
-          git add vanadium
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          if ! git diff --staged --quiet; then
-            git commit -am "update"
-            git push
-          fi
-
-      - name: Build
+      - name: Validate signing secrets
+        shell: bash
         env:
           LOCAL_TEST_JKS: ${{ secrets.LOCAL_TEST_JKS }}
           STORE_TEST_JKS: ${{ secrets.STORE_TEST_JKS }}
         run: |
-          echo "unix_time=$(date +%s)" >> $GITHUB_ENV
+          set -euo pipefail
+          if [[ -z "${LOCAL_TEST_JKS}" || -z "${STORE_TEST_JKS}" ]]; then
+            echo "::error::Missing LOCAL_TEST_JKS or STORE_TEST_JKS repository secret."
+            exit 1
+          fi
+
+      - name: Build Chromium Android
+        env:
+          LOCAL_TEST_JKS: ${{ secrets.LOCAL_TEST_JKS }}
+          STORE_TEST_JKS: ${{ secrets.STORE_TEST_JKS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "unix_time=$(date +%s)" >> "$GITHUB_ENV"
           ./build.sh
 
-      - name: Set
+      - name: Collect and checksum release files
+        shell: bash
         run: |
-          export VERSION=$(find chromium/src/out/release -name '*arm64-v8a.apk' | sed 's/.*\///;s/\-arm64-v8a.apk$//')
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
-          mv $(find chromium/src/out/release -name '*arm64-v8a.aab') $VERSION-${{ env.unix_time }}-arm64-v8a.aab
-          mv $(find chromium/src/out/release -name '*arm64-v8a.apk') $VERSION-${{ env.unix_time }}-arm64-v8a.apk
-          mv $(find chromium/src/out/release -name '*armeabi-v7a.apk') $VERSION-${{ env.unix_time }}-armeabi-v7a.apk
+          set -euo pipefail
+          release_dir="chromium/src/out/release"
+          apk_arm64="$(find "$release_dir" -maxdepth 1 -type f -name '*arm64-v8a.apk' -print -quit)"
+          apk_armv7="$(find "$release_dir" -maxdepth 1 -type f -name '*armeabi-v7a.apk' -print -quit)"
+          aab_arm64="$(find "$release_dir" -maxdepth 1 -type f -name '*arm64-v8a.aab' -print -quit)"
 
-      - name: Publish
+          for file in "$apk_arm64" "$apk_armv7" "$aab_arm64"; do
+            if [[ -z "$file" || ! -f "$file" ]]; then
+              echo "::error::Expected APK/AAB output is missing from $release_dir."
+              exit 1
+            fi
+          done
+
+          version="$(basename "$apk_arm64" -arm64-v8a.apk)"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+          mv "$apk_arm64" "$version-${{ env.unix_time }}-arm64-v8a.apk"
+          mv "$apk_armv7" "$version-${{ env.unix_time }}-armeabi-v7a.apk"
+          mv "$aab_arm64" "$version-${{ env.unix_time }}-arm64-v8a.aab"
+
+          sha256sum "$version-${{ env.unix_time }}-arm64-v8a.apk" \
+                    "$version-${{ env.unix_time }}-armeabi-v7a.apk" \
+                    "$version-${{ env.unix_time }}-arm64-v8a.aab" \
+                    > SHA256SUMS.txt
+
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
           files: |
-            ${{ env.VERSION }}-${{ env.unix_time }}-arm64-v8a.aab
             ${{ env.VERSION }}-${{ env.unix_time }}-arm64-v8a.apk
             ${{ env.VERSION }}-${{ env.unix_time }}-armeabi-v7a.apk
-
-      - name: Attest
-        uses: actions/attest-build-provenance@v4
-        with:
-          subject-path: |
             ${{ env.VERSION }}-${{ env.unix_time }}-arm64-v8a.aab
-            ${{ env.VERSION }}-${{ env.unix_time }}-arm64-v8a.apk
-            ${{ env.VERSION }}-${{ env.unix_time }}-armeabi-v7a.apk
+            SHA256SUMS.txt
