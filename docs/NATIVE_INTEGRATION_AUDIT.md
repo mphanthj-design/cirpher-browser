@@ -71,7 +71,8 @@ Do not add the target until the exact Chromium source tree has been populated an
 - Confirmed from exact-tag Chromium source: tabbed activity, toolbar manager lifecycle, phone toolbar drawing path, extension toolbar conditional, native Glic action coordinator and phone form-factor guidance, and GN APK/bundle targets.
 - Confirmed from tracked Titanium scripts: extension CRX staging and phone toolbar patch instructions.
 - Runtime-confirmed on the physical phone: MV3 action popup, runtime messaging, storage read/write, tabs.query, and user-initiated activeTab + scripting on Kenh14.
-- Not yet confirmed: extension service-worker suspend/restart, storage persistence after full browser restart, Dân trí's exact error, actual extension-toolbar coordinator availability on the phone, whether Glic is enabled in the installed Titanium build, and any CIRPHER native code build.
+- Runtime-confirmed on 2026-12-28: the CIRPHER AI MV3 service worker can be terminated through the Chromium DevTools Protocol and is restarted when the open popup sends its next runtime message; the popup receives the expected offline mock response after restart. This verifies the basic suspend/restart wake-up path, not persistence of extension storage.
+- Not yet confirmed: storage persistence after full browser restart, Dân trí's exact error, actual extension-toolbar coordinator availability on the phone, whether Glic is enabled in the installed Titanium build, and any CIRPHER native code build.
 
 ## Source links
 

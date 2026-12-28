@@ -10,7 +10,7 @@ Run `lat check` and `git diff --check` for docs; test code, builds, and device b
 
 Verify explicit consent, payload visibility, cancellation, and absence of embedded credentials before accepting AI integration.
 
-The first extension prototype must also prove that page context is not read before the user action, only selected text is collected, the preview matches the outgoing payload, and the offline mock provider performs no network request.
+The first extension prototype must also prove that page context is not read before the user action, only selected text is collected, the preview matches the outgoing payload, and the offline mock provider performs no network request. On 2026-12-28, the physical Titanium Android device additionally passed a service-worker termination/wake-up test: the worker target was closed through CDP, then a popup runtime message caused the worker to restart and the existing offline response remained available. This does not test full browser restart or storage persistence.
 
 ## Zen Focus tests
 

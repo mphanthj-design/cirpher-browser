@@ -13,7 +13,9 @@ CIRPHER is based on Titanium, with both native browser AI and extension AI, plus
 
 ## Implementation status
 
-The first offline MV3 AI interaction prototype is implemented in [[extensions/cirpher-ai/README.md]]. It uses an explicit page-context action and a local mock provider; it is not a live AI service and has not yet been device-tested. Native AI and Zen Focus remain unimplemented.
+The offline MV3 AI prototype is implemented and device-tested on Titanium Android. It supports explicit selected-text extraction and local mock responses.
+
+A physical-device test also confirmed service-worker wake-up after termination. This is not a live AI service. Native AI and Zen Focus remain unimplemented.
 
 Do not describe a planned feature as working until its code, build, and relevant device tests exist.
 
