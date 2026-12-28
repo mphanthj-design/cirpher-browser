@@ -1,1 +1,4 @@
 config.local.yaml
+
+# Local parser and semantic-search cache
+.cache/
