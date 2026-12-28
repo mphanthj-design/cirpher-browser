@@ -1,0 +1,9 @@
+# Gemini project context
+
+You are helping implement CIRPHER Browser, an Android browser product based on the existing Titanium Browser for Android source tree.
+
+Read `AGENTS.md`, `docs/PROJECT_SPEC.md`, `docs/ARCHITECTURE.md`, and `docs/BUILD_GUIDE.md` first. The current repository is the real Titanium-derived Chromium build project; it is not a blank Jetpack Compose app. The existing build pipeline downloads Chromium and applies Vanadium/Titanium patches. Preserve that architecture.
+
+The product requirements are native AI + extension AI and a reversible Zen Focus mode. Start with repository reconnaissance and a capability matrix. Do not start by rewriting the app, replacing Chromium, or creating speculative modules. Implement one small phase at a time, use existing APIs, add tests, and report exactly what was built and what remains unverified.
+
+Secrets are never source files. Do not add provider API keys, signing keys, credentials, or personal data to the repository or APK. Ask before introducing a new backend, paid service, analytics, or data transmission beyond the user's explicit action.
